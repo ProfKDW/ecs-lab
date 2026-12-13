@@ -22,7 +22,7 @@ def tsv(name):
 
 
 # --------------------------------------------------------------------------- page frame
-def logo_html(h=36):
+def logo_html(h=40):
     W, H, x0, y0, x1, y1 = LOGO['crop']
     k = h / (y1 - y0)
     url = f"https://lh3.googleusercontent.com/d/{LOGO['drive_id']}=w1600"
@@ -70,7 +70,7 @@ def page(fn, title, body, toc=None, banner=None):
 <title>{t}</title>
 <meta name="description" content="{SITE["ko"]}(ECSL), {SITE["univ"]}. 전기기기 최적 설계와 제어, 다물리 연동 해석, 전기차·로봇 구동 시스템 연구.">
 <meta property="og:title" content="{t}">
-<meta name="theme-color" content="#0E1116">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="assets/img/favicon.svg?v={ver("assets/img/favicon.svg")}" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/css/style.css?v={ver("assets/css/style.css")}">
