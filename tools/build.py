@@ -242,7 +242,7 @@ def build(lang):
     name = f'<span data-kv="Team_교수:이름">{PROF["name"]}</span> <span class="en" data-kv="Team_교수:영문 이름">{PROF["name_en"]}</span>' if ko \
         else f'<span data-kv="Team_교수:이름">{PROF["name_en"]}</span>'
     page(lang, 'team.html', 'Team', f'''
-{sec("professor", "Professor", f"""<div class="card prof"><figure class="prof-ph ph" data-kv-img="Team_교수:사진 링크"></figure><div>
+{sec("professor", "Professor", f"""<div class="card prof"><figure class="prof-ph has-img" data-kv-img="Team_교수:사진 링크" style="--img:url('{"" if ko else "../"}assets/img/{PROF["photo"]}?v={ver("assets/img/" + PROF["photo"])}')"></figure><div>
   <h3>{name}</h3><p class="role" data-kv="Team_교수:직위">{PROF["title"] if ko else EN["prof_title"]}</p>
   <p class="contact"><a href="mailto:{PROF["email"]}" data-kv="Team_교수:이메일">{PROF["email"]}</a><span class="sep">·</span><span data-kv="Team_교수:전화">{PROF["phone"]}</span></p>
   <h4 class="mini">Career</h4><ul class="timeline" data-live="cv">{cv}</ul>

@@ -20,7 +20,13 @@
   function shown(r) { return yes(r['게시']) !== false; }          /* 게시 empty or Y = shown, N = hidden */
   function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
   function driveId(u) { var m = String(u || '').match(/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{20,})/); return m ? m[1] : ''; }
-  function img(u, w) { var id = driveId(u); return id ? 'https://lh3.googleusercontent.com/d/' + id + '=w' + (w || 1600) : safeUrl(u); }
+  var IMGDIR = (function () { var sc = document.currentScript; return sc && sc.src ? sc.src.replace(/js\/live\.js.*$/, 'img/') : 'assets/img/'; })();
+  function img(u, w) {
+    var raw = String(u || '').trim(), id = driveId(raw);
+    if (id) return 'https://lh3.googleusercontent.com/d/' + id + '=w' + (w || 1600);
+    if (/^[\w.-]+\.(jpe?g|png|webp|gif)$/i.test(raw)) return IMGDIR + raw;   /* a file already in the site (assets/img) */
+    return safeUrl(raw);
+  }
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
   function year(s) { var m = String(s || '').match(/(19|20)\d\d/); return m ? +m[0] : 0; }
   function dkey(s) { var m = String(s || '').match(/(\d{4})\D*(\d{1,2})?\D*(\d{1,2})?/); return m ? (+m[1]) * 10000 + (+(m[2] || 0)) * 100 + (+(m[3] || 0)) : 0; }

@@ -54,7 +54,7 @@ AREAS = [
 APPLICATIONS = ['미래형 모빌리티용 전기추진 구동 시스템', '자동차 전장용 스마트 액추에이터 및 전장 시스템', '모바일 로봇용 액추에이터 및 전기추진 구동 시스템']
 
 PROF = dict(
-    name='강동우', name_en='Dong-Woo Kang', title='인천대학교 전기공학과 부교수 · 연구실 책임교수',
+    name='강동우', name_en='Dong-Woo Kang', photo='prof-kang.jpg', title='인천대학교 전기공학과 부교수 · 연구실 책임교수',
     email='dwkang@inu.ac.kr', phone='032-835-8965',
     cv=[('2025 ~ 현재', '인천대학교 전기공학과 부교수'),
         ('2023 ~ 2024', '산업통상자원부 전기차모터 특화단지 R&D 기술위원장'),
