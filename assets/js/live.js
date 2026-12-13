@@ -117,12 +117,15 @@
       Array.prototype.forEach.call(el.querySelectorAll('b'), function (b, i) { if (v[i] != null && !isNaN(v[i])) b.textContent = v[i]; });
     });
   }
-  function renderPubs(rows) {
-    var order = { '국제저널': 0, '국제학회': 1, '국내저널': 2, '국내학회': 3 };
-    var list = rows.filter(function (r) { return r['제목']; }).sort(function (a, b) {
-      return (order[a['구분']] - order[b['구분']]) || (year(b['연도']) - year(a['연도']));
-    });
-    ['국제저널', '국제학회', '국내저널', '국내학회'].forEach(function (k) { COUNTS[k] = list.filter(function (r) { return r['구분'] === k; }).length; });
+  var PUBS = [], SCHOLAR = [];
+  var ORDER = { '국제저널': 0, '국제학회': 1, '국내저널': 2, '국내학회': 3 };
+  function norm(t) { return String(t || '').toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]+/g, ''); }
+  function drawPubs() {
+    var seen = {};
+    PUBS.forEach(function (r) { seen[norm(r['제목'])] = 1; });
+    var extra = SCHOLAR.filter(function (r) { var k = norm(r['제목']); if (!k || seen[k]) return false; seen[k] = 1; return true; });
+    var list = PUBS.concat(extra).sort(function (a, b) { return (ORDER[a['구분']] - ORDER[b['구분']]) || (year(b['연도']) - year(a['연도'])); });
+    Object.keys(ORDER).forEach(function (k) { COUNTS[k] = list.filter(function (r) { return r['구분'] === k; }).length; });
     setStats();
     each('[data-live="pubs"]', function (el) {
       var cur = document.querySelector('.tab[data-filter][aria-pressed="true"]'), f = cur ? cur.getAttribute('data-filter') : 'all';
@@ -131,10 +134,37 @@
         var t = esc(r['제목']), link = safeUrl(r['링크']);
         if (link) t = '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + t + '</a>';
         return '<li data-kind="' + esc(r['구분']) + '"' + (f !== 'all' && r['구분'] !== f ? ' hidden' : '') + '><span class="kind">' + esc(r['구분']) + '</span>' +
+          (r._scholar ? '<span class="kind gs" title="Google Scholar에서 자동으로 가져온 논문">Scholar</span>' : '') +
           '<span class="t">' + t + '</span><span class="meta"><span class="yr">' + esc(r['연도']) + '</span> · ' + esc(r['저자']) + (meta ? ' · ' + esc(meta) : '') + '</span></li>';
       }).join('') || '<li class="none">등록된 논문이 없습니다.</li>';
     });
   }
+  function renderPubs(rows) {
+    PUBS = rows.filter(function (r) { return r['제목']; });
+    drawPubs();
+  }
+  /* Scholar tab: columns filled by IMPORTXML from the Google Scholar profile.
+     제목/연도/인용/링크 have one row per paper; 저자·학술지 has two rows per paper (authors, then venue). */
+  function guessKind(venue, title) {
+    var ko = /[\uac00-\ud7a3]/.test(venue + title);
+    var conf = /conference|proceeding|symposium|congress|workshop|meeting|intermag|ecce|icems|icem|compumag|cefc|mmm|학술대회|추계|춘계|하계|학회/i.test(venue);
+    if (/journal|transactions|letters|access|energies|논문지|magazine/i.test(venue) && !/proceeding/i.test(venue)) conf = false;
+    return (ko ? '국내' : '국제') + (conf ? '학회' : '저널');
+  }
+  function renderScholar(text) {
+    var rows = parseCSV(text); if (rows.length < 2) return;
+    var col = function (i) { return rows.slice(1).map(function (r) { return (r[i] || '').trim(); }); };
+    var T = col(0), AV = col(1), Y = col(2), CI = col(3), L = col(4), out = [];
+    for (var i = 0; i < T.length; i++) {
+      if (!T[i] || /^#|^loading/i.test(T[i])) continue;
+      var venue = (AV[2 * i + 1] || '').replace(/,?\s*(19|20)\d\d\s*$/, '').trim();
+      var link = L[i] ? (/^https?:/.test(L[i]) ? L[i] : 'https://scholar.google.com' + L[i]) : '';
+      out.push({ '구분': guessKind(venue, T[i]), '연도': Y[i] || '', '저자': AV[2 * i] || '', '제목': T[i], '학술지·학회': venue, '링크': link, _scholar: true });
+    }
+    if (!out.length) return;
+    SCHOLAR = out; drawPubs();
+  }
+
   function renderPatents(rows) {
     var list = rows.filter(function (r) { return r['명칭']; });
     COUNTS['특허'] = list.length; setStats();
@@ -199,6 +229,10 @@
   run('소식', ['게시', '날짜', '제목'], renderNews, '[data-live="news"]');
   run('논문', ['구분', '연도', '제목'], renderPubs, '[data-live="pubs"],[data-live="stats"]');
   run('특허', ['명칭'], renderPatents, '[data-live="patents"],[data-live="stats"]');
+  if (document.querySelector('[data-live="pubs"]')) {
+    fetch(BASE + encodeURIComponent('Scholar'), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(renderScholar).catch(function (e) { if (window.console) console.info('[ECSL] Scholar: not added (' + e.message + ')'); });
+  }
   run('연구과제', ['기간', '과제명'], renderProjects, '[data-live="projects"]');
   run('수상·기술이전', ['구분', '날짜', '내용'], renderAwards, '[data-live="awards"]');
   run('구성원', ['구분', '이름'], renderMembers, '[data-live="members"],[data-live="alumni"]');

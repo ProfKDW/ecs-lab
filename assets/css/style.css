@@ -172,6 +172,7 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
 .tab[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .pubs li{padding:14px 0;border-bottom:1px solid var(--line);font-size:.94rem}
 .pubs .kind{display:inline-block;font-size:.72rem;font-weight:700;color:var(--navy-2);background:#EAF0F8;border-radius:4px;padding:1px 7px;margin-right:8px}
+.pubs .kind.gs{color:#1A73E8;background:#E8F0FE}
 .pubs .t{font-weight:600;color:var(--ink)}
 .pubs .meta{display:block;color:var(--muted);font-size:.86rem;margin-top:2px}
 .pubs .yr{font-weight:700;color:var(--ink)}
