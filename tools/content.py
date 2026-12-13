@@ -20,6 +20,10 @@ SITE = dict(
 # Google Sheet ID (the code between /d/ and /edit in the sheet address). Empty = built-in lists only.
 SHEET_ID = '1VcWJHw6UPPvONsyvsGMkMu-nNXd1BeWIvHt4wh57uO8'
 
+# Header logo (Google Drive file shared "anyone with the link"). crop = logo box inside the picture,
+# measured on a 1200 px wide copy: (width, height, left, top, right, bottom).
+LOGO = dict(drive_id='10XBe-a36bPo2iY14KIub4fx7rwucFRzf', crop=(1200, 643, 438, 245, 706, 339))
+
 NAV = [('index.html', 'Home'), ('team.html', 'Team'), ('research.html', 'Research'),
        ('achievements.html', 'Achievements'), ('news.html', 'News'), ('contact.html', 'Contact')]
 

@@ -22,11 +22,20 @@ def tsv(name):
 
 
 # --------------------------------------------------------------------------- page frame
+def logo_html(h=36):
+    W, H, x0, y0, x1, y1 = LOGO['crop']
+    k = h / (y1 - y0)
+    url = f"https://lh3.googleusercontent.com/d/{LOGO['drive_id']}=w1600"
+    style = (f"width:{(x1 - x0) * k:.1f}px;height:{h}px;background-image:url('{url}');"
+             f"background-size:{W * k:.1f}px {H * k:.1f}px;background-position:-{x0 * k:.1f}px -{y0 * k:.1f}px")
+    return f'<span class="logo-crop" role="img" aria-label="ECSL Energy Conversion System Lab" style="{style}"></span>'
+
+
 def header(active):
     links = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h == active else ""}>{n}</a></li>' for h, n in NAV)
     return f'''<a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="head"><div class="head-in">
-  <a class="brand" href="index.html" aria-label="ECSL 홈"><span class="mark" aria-hidden="true"></span><b>ECSL</b><small>Energy Conversion<br>System Lab</small></a>
+  <a class="brand" href="index.html" aria-label="ECSL 홈"><span class="logo-chip">{logo_html()}</span></a>
   <nav class="nav" id="nav" aria-label="주 메뉴"><ul>{links}</ul></nav>
   <a class="join" href="contact.html#join">Join Us</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴"><span></span><span></span><span></span></button>

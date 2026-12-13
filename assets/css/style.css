@@ -34,6 +34,8 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
 .is-home .head{position:fixed;left:0;right:0}
 .head-in{max-width:var(--wrap);margin:0 auto;padding:0 24px;height:var(--head-h);display:flex;align-items:center;gap:28px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-right:auto}
+.logo-chip{display:inline-flex;align-items:center;background:#fff;border-radius:10px;padding:5px 12px;box-shadow:0 1px 0 rgba(255,255,255,.2)}
+.logo-crop{display:block;background-repeat:no-repeat}
 .brand .mark{width:30px;height:30px;flex:none;border-radius:50%;background:conic-gradient(from 20deg,var(--orange) 0 25%,#3FA9D8 0 50%,var(--orange) 0 75%,#3FA9D8 0)}
 .brand b{font-size:1.5rem;font-weight:800;letter-spacing:-0.03em;line-height:1}
 .brand small{font-size:.62rem;line-height:1.15;color:rgba(255,255,255,.7);letter-spacing:.02em}
@@ -224,6 +226,8 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
 @media (max-width:600px){
   :root{--head-h:62px}
   .wrap,.head-in{padding:0 18px}
+  .logo-chip{padding:4px 9px;border-radius:8px}
+  .logo-crop{transform:scale(.86);transform-origin:left center;margin-right:-16px}
   .area{padding:22px 18px 24px}
   .news-card{grid-template-columns:60px 1fr;padding:14px}
   .news-card .thumb{width:60px;height:60px}
