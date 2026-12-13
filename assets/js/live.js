@@ -59,21 +59,23 @@
       probe.onload = function () { el.style.setProperty('--img', 'url("' + u + '")'); el.classList.add('has-img'); };
       probe.src = u;
     });
-    each('[data-live-bg]', function (el) {
-      var u = IMG[el.getAttribute('data-live-bg')]; if (!u) return;
-      var probe = new Image(); probe.onload = function () { el.style.backgroundImage = 'url("' + u + '")'; }; probe.src = u;
-    });
-    var logo = IMG['로고'], box = document.querySelector('.hero .logo-txt');
-    if (logo && box) {
-      var li = new Image(); li.alt = 'ECSL Energy Conversion System Lab'; li.className = 'logo-img';
-      li.onload = function () { box.replaceWith(li); }; li.src = logo;
-    }
     each('[data-live="research-figs"]', function (el) {
       var figs = rows.filter(function (r) { return r['구분'] === '연구분야' && img(r['사진 링크']); });
       el.innerHTML = figs.map(function (r) {
         var u = img(r['사진 링크'], 1600);
         return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="' + esc(r['이름']) + '" loading="lazy"></a>';
       }).join('');
+    });
+  }
+
+  /* ---------- 메인사진 (home background photo; the first approved row is used) ---------- */
+  function renderHeroPhoto(rows) {
+    var r = rows.filter(function (x) { return yes(x['게시']) && img(x['사진 링크']); })
+      .sort(function (a, b) { return (+a['순서'] || 999) - (+b['순서'] || 999); })[0];
+    if (!r) return;
+    var u = img(r['사진 링크'], 2400);
+    each('[data-live="hero-photo"]', function (el) {
+      var p = new Image(); p.onload = function () { el.style.backgroundImage = 'url("' + u + '")'; el.classList.add('photo'); }; p.src = u;
     });
   }
 
@@ -176,7 +178,8 @@
     });
   }
 
-  run('이미지', ['구분', '이름', '사진 링크'], renderImages, '[data-live-img],[data-live-bg],[data-live="research-figs"],.hero');
+  run('이미지', ['구분', '이름', '사진 링크'], renderImages, '[data-live-img],[data-live="research-figs"]');
+  run('메인사진', ['게시', '사진 링크'], renderHeroPhoto, '[data-live="hero-photo"]');
   run('소식', ['게시', '날짜', '제목'], renderNews, '[data-live="news"]');
   run('논문', ['구분', '연도', '제목'], renderPubs, '[data-live="pubs"],[data-live="stats"]');
   run('특허', ['명칭'], renderPatents, '[data-live="patents"],[data-live="stats"]');

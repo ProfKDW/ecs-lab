@@ -51,8 +51,10 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
 
 /* home hero: calm, light, centred */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:#E9EBEE}
-.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#F1F2F4,#DCDFE4);background-size:cover;background-position:center;filter:grayscale(1) contrast(.9) brightness(1.08)}
-.hero-bg::after{content:"";position:absolute;inset:0;background:rgba(240,242,245,.72)}
+.hero-bg{position:absolute;inset:0;background:#EEF0F3 url("../img/hero-motor.svg") center/cover no-repeat}
+.hero-bg.photo{filter:grayscale(1) contrast(.9) brightness(1.08)}
+.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(240,242,245,.55),rgba(240,242,245,.25) 60%)}
+.hero-bg.photo::after{background:rgba(240,242,245,.72)}
 .hero-in{position:relative;z-index:1;padding:var(--head-h) 24px 0}
 .logo-txt{display:inline-flex;align-items:center;gap:14px;margin:0 0 26px;color:var(--navy)}
 .logo-txt b{font-size:clamp(3.2rem,8vw,5.4rem);font-weight:900;letter-spacing:-0.05em;line-height:1}

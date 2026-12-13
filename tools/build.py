@@ -142,7 +142,7 @@ vision = ''.join(f'<li><span class="chk" aria-hidden="true"></span><div><p class
                  for k, a, b, n in VISION)
 page('index.html', 'Home', f'''
 <section class="hero" aria-label="ECSL">
-  <div class="hero-bg" data-live-bg="메인 이미지"></div>
+  <div class="hero-bg" data-live="hero-photo"></div>
   <div class="hero-in">
     <p class="logo-txt"><b>ECSL</b><span>Energy Conversion<br>System Lab</span></p>
     <p class="slogan">{SITE["slogan"]}</p>
