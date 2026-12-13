@@ -10,6 +10,7 @@ SITE = dict(
     univ='인천대학교 전기공학과',
     univ_en='Department of Electrical Engineering, Incheon National University',
     slogan='Design & Control',
+    en_name='Energy Conversion System Lab',
     tagline='전동기 기술의 개발 및 연구를 통해 지속가능한 친환경 사회를 선도합니다.',
     phone='032-835-8965',
     email='dwkang@inu.ac.kr',

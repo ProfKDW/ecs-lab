@@ -45,8 +45,8 @@ def header(active):
 FOOTER = f'''<footer class="foot"><div class="wrap foot-in">
   <div class="fb"><b>ECSL</b><span>{SITE["full"]}<br>{SITE["univ_en"]}</span></div>
   <div class="fc">
-    <p>{SITE["address"]}</p>
-    <p>Tel {SITE["phone"]} <span class="sep">·</span> <a href="mailto:{SITE["email"]}">{SITE["email"]}</a></p>
+    <p data-kv="Contact_연락처:주소">{SITE["address"]}</p>
+    <p>Tel <span data-kv="Contact_연락처:전화">{SITE["phone"]}</span> <span class="sep">·</span> <a href="mailto:{SITE["email"]}" data-kv="Contact_연락처:이메일">{SITE["email"]}</a></p>
     <p class="copy">&copy; 2026 ECSL, Incheon National University. All rights reserved.</p>
   </div>
 </div></footer>'''
@@ -92,6 +92,20 @@ def page(fn, title, body, toc=None, banner=None):
 
 
 BUILT = []
+
+
+def kv(tab, key, value, tag='span', cls=''):
+    """Text that the sheet tab `tab` (rows 항목 / 내용) can replace by the row `key`."""
+    c = f' class="{cls}"' if cls else ''
+    return f'<{tag}{c} data-kv="{tab}:{key}">{value}</{tag}>'
+
+
+def slogan_html(text):
+    w = text.split(' ')
+    if len(w) >= 2:
+        w[0] = f'<span class="d">{w[0][0]}</span>{w[0][1:]}'
+        w[-1] = f'<span class="c">{w[-1][0]}</span>{w[-1][1:]}'
+    return ' '.join(x if x != '&' else '<span class="amp">&amp;</span>' for x in w)
 
 
 def sec(id_, title, inner, sub=None):
@@ -140,7 +154,7 @@ AREA_FIG = {'design': 1, 'multi': 6, 'fea': 3}   # which research figure (이미
 def area_cards(full=False):
     out = ''
     for a in AREAS:
-        out += (f'<article class="card area" id="area-{a["key"]}"><figure class="fig ph" data-live-img="연구 그림 {AREA_FIG[a["key"]]}"></figure>'
+        out += (f'<article class="card area" id="area-{a["key"]}"><figure class="fig ph"></figure>'
                 f'<h3>{a["title"]}</h3><p class="en">{a["en"]}</p><p>{a["text"]}</p>'
                 f'<p class="kw-h">Research keywords</p><ul class="tags">' + ''.join(f'<li>{t}</li>' for t in a['tags']) + '</ul></article>')
     return out
@@ -149,21 +163,22 @@ def area_cards(full=False):
 # =========================================================================== HOME
 vision = ''.join(f'<li><span class="chk" aria-hidden="true"></span><div><p class="v"><b>{k}:</b> {a} <span class="to">{b}</span></p><p>{n}</p></div></li>'
                  for k, a, b, n in VISION)
+LEAD = 'ECSL은 전기기기의 설계와 제어로 친환경 모빌리티를 실현합니다.'
 page('index.html', 'Home', f'''
 <section class="hero" aria-label="ECSL">
   <div class="hero-bg"><div class="hero-slides" data-live="hero-photos" data-interval="5"></div></div>
   <div class="hero-in">
-    <p class="logo-txt"><b>ECSL</b><span>Energy Conversion<br>System Lab</span></p>
-    <p class="slogan" aria-label="Design and Control"><span class="d">D</span>esign <span class="amp">&amp;</span> <span class="c">C</span>ontrol</p>
-    <p class="tag">{SITE["tagline"]}</p>
+    <p class="logo-txt"><b data-kv="Home_기본정보:연구실 이름">ECSL</b><span data-kv="Home_기본정보:영문 이름">Energy Conversion System Lab</span></p>
+    <p class="slogan" data-kv="Home_기본정보:슬로건" data-fmt="slogan">{slogan_html(SITE["slogan"])}</p>
+    <p class="tag" data-kv="Home_기본정보:소개 문구">{SITE["tagline"]}</p>
   </div>
   <a class="down" href="#vision"><span class="dia" aria-hidden="true"></span><small>Scroll down</small></a>
 </section>
 <div class="wrap layout has-toc">
   <aside class="toc" aria-label="이 페이지의 내용"><ul><li><a href="#vision">Lab Vision</a></li><li><a href="#focus">Research Focus</a></li><li><a href="#news">News</a></li></ul></aside>
   <div class="content">
-    {sec("vision", "Lab Vision", f'<p class="lead"><b class="ac">ECSL</b>은 전기기기의 <b class="ac">설계</b>와 <b class="ac">제어</b>로 친환경 모빌리티를 실현합니다.</p><ul class="vision">{vision}</ul><p class="intro">{INTRO}</p>')}
-    {sec("focus", "Research Focus", f'<div class="focus">{area_cards()}</div><p class="center"><a class="btn" href="research.html">See research details</a></p>')}
+    {sec("vision", "Lab Vision", f'<p class="lead" data-kv="Home_기본정보:비전 문장">{LEAD}</p><ul class="vision" data-live="vision">{vision}</ul><p class="intro" data-kv="Home_기본정보:연구실 소개">{INTRO}</p>')}
+    {sec("focus", "Research Focus", f'<div class="focus" data-live="areas">{area_cards()}</div><p class="center"><a class="btn" href="research.html">See research details</a></p>')}
     {sec("news", "News", f'<ul class="news-list" data-live="news" data-limit="3">{news_items(3)}</ul><p class="center"><a class="btn" href="news.html#news">All news</a> <a class="btn" href="news.html#album">Album</a></p>')}
   </div>
 </div>''')
@@ -171,11 +186,11 @@ page('index.html', 'Home', f'''
 # =========================================================================== TEAM
 cv = ''.join(f'<li><span class="date">{e(d)}</span><span>{e(t)}</span></li>' for d, t in PROF['cv'])
 page('team.html', 'Team', f'''
-{sec("professor", "Professor", f"""<div class="card prof"><figure class="prof-ph ph" data-live-img="교수 사진"></figure><div>
-  <h3>{PROF["name"]} <span class="en">{PROF["name_en"]}</span></h3><p class="role">{PROF["title"]}</p>
-  <p class="contact"><a href="mailto:{PROF["email"]}">{PROF["email"]}</a><span class="sep">·</span>{PROF["phone"]}</p>
-  <h4 class="mini">Career</h4><ul class="timeline">{cv}</ul>
-  <h4 class="mini">Awards</h4><ul class="timeline" data-live="awards" data-kind="수상">{awards_items("수상")}</ul></div></div>""")}
+{sec("professor", "Professor", f"""<div class="card prof"><figure class="prof-ph ph" data-kv-img="Team_교수:사진 링크"></figure><div>
+  <h3><span data-kv="Team_교수:이름">{PROF["name"]}</span> <span class="en" data-kv="Team_교수:영문 이름">{PROF["name_en"]}</span></h3><p class="role" data-kv="Team_교수:직위">{PROF["title"]}</p>
+  <p class="contact"><a href="mailto:{PROF["email"]}" data-kv="Team_교수:이메일">{PROF["email"]}</a><span class="sep">·</span><span data-kv="Team_교수:전화">{PROF["phone"]}</span></p>
+  <h4 class="mini">Career</h4><ul class="timeline" data-live="cv">{cv}</ul>
+  <h4 class="mini">Awards</h4><ul class="timeline" data-live="awards">{awards_items("수상")}</ul></div></div>""")}
 {sec("members", "Members", f'<div data-live="members">{members_html()}</div>')}
 {sec("alumni", "Alumni", f'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>구분</th><th>이름</th><th>졸업</th><th>연구 분야</th><th>진로</th></tr></thead><tbody data-live="alumni">{alumni_rows()}</tbody></table></div>')}
 ''', toc=[('professor', 'Professor'), ('members', 'Members'), ('alumni', 'Alumni')],
@@ -184,10 +199,10 @@ page('team.html', 'Team', f'''
 # =========================================================================== RESEARCH
 apps = ''.join(f'<li><span class="chk" aria-hidden="true"></span><div><p class="v">{a}</p></div></li>' for a in APPLICATIONS)
 page('research.html', 'Research', f'''
-{sec("areas", "Research Areas", f'<div class="focus">{area_cards(True)}</div><div class="gallery" data-live="research-figs"></div>')}
-{sec("applications", "Applications", f'<ul class="vision">{apps}</ul>')}
+{sec("areas", "Research Areas", f'<div class="focus" data-live="areas">{area_cards(True)}</div><div class="gallery" data-live="research-figs"></div>')}
+{sec("applications", "Applications", f'<ul class="vision" data-live="apps">{apps}</ul>')}
 {sec("projects", "Projects", f'<p class="sub">국가·지자체 지원 연구과제</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>기간</th><th>과제명</th><th>지원기관</th></tr></thead><tbody data-live="projects">{projects_rows()}</tbody></table></div>')}
-{sec("transfer", "Technology Transfer", f'<ul class="timeline" data-live="awards" data-kind="기술이전">{awards_items("기술이전")}</ul>')}
+{sec("transfer", "Technology Transfer", f'<ul class="timeline" data-live="transfer">{awards_items("기술이전")}</ul>')}
 ''', toc=[('areas', 'Research Areas'), ('applications', 'Applications'), ('projects', 'Projects'), ('transfer', 'Technology Transfer')],
      banner=('Research', '전기기기 최적 설계와 제어, 다물리 연동 해석, 전자기장 요소해석 기반 신뢰성 연구'))
 
@@ -196,10 +211,10 @@ tabs = ''.join(f'<button type="button" class="tab" data-filter="{k}"{" aria-pres
                for i, (k, n) in enumerate([('all', '전체'), ('국제저널', 'International Journals'), ('국제학회', 'International Conferences'),
                                            ('국내저널', 'Domestic Journals'), ('국내학회', 'Domestic Conferences')]))
 page('achievements.html', 'Achievements', f'''
-{sec("summary", "Summary", '<ul class="stats" data-live="stats"><li><b>-</b><span>International Journals</span></li><li><b>-</b><span>International Conferences</span></li><li><b>-</b><span>Domestic Papers</span></li><li><b>-</b><span>Patents</span></li></ul>')}
+{sec("summary", "Summary", '<ul class="stats" data-live="stats"><li data-key="국제저널"><b>-</b><span>International Journals</span></li><li data-key="국제학회"><b>-</b><span>International Conferences</span></li><li data-key="국내논문"><b>-</b><span>Domestic Papers</span></li><li data-key="특허"><b>-</b><span>Patents</span></li></ul>')}
 {sec("publications", "Publications", f'<div class="tabs" role="group" aria-label="논문 구분">{tabs}</div><ol class="pubs" data-live="pubs"><li class="none">논문 목록을 불러오는 중입니다.</li></ol>')}
 {sec("patents", "Patents", '<ul class="pubs" data-live="patents"><li class="none">특허 목록을 불러오는 중입니다.</li></ul>')}
-{sec("awards", "Awards", f'<ul class="timeline" data-live="awards" data-kind="수상">{awards_items("수상")}</ul>')}
+{sec("awards", "Awards", f'<ul class="timeline" data-live="awards">{awards_items("수상")}</ul>')}
 ''', toc=[('summary', 'Summary'), ('publications', 'Publications'), ('patents', 'Patents'), ('awards', 'Awards')],
      banner=('Achievements', '논문, 특허, 수상 실적'))
 
@@ -210,17 +225,18 @@ page('news.html', 'News', f'''
 ''', toc=[('news', 'News'), ('album', 'Album')], banner=('News', '연구실 소식과 활동 사진'))
 
 # =========================================================================== CONTACT
+JOIN = ('전기기기 설계와 제어에 관심 있는 학생을 기다립니다.', '석사·박사 과정 진학이나 학부연구생 참여를 원하는 학생은 이메일로 연락해 주세요. 연구 분야와 진학 시기를 함께 적어 주시면 상담 일정을 잡아 드립니다.')
 q = 'https://www.google.com/maps?q=' + '인천대학교 송도캠퍼스 9호관'.replace(' ', '+') + '&output=embed'
 page('contact.html', 'Contact', f'''
 {sec("contact", "Contact", f"""<div class="card contact-card"><dl class="info">
-  <dt>주소</dt><dd>{SITE["address"]}</dd><dt>전화</dt><dd>{SITE["phone"]}</dd>
-  <dt>이메일</dt><dd><a href="mailto:{SITE["email"]}">{SITE["email"]}</a></dd><dt>업무 시간</dt><dd>{SITE["hours"]}</dd></dl></div>
-  <div class="map"><iframe title="ECSL 위치 지도" src="{q}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>""")}
-{sec("join", "Join Us", f'<p class="lead">전기기기 설계와 제어에 관심 있는 학생을 기다립니다.</p><p>석사·박사 과정 진학이나 학부연구생 참여를 원하는 학생은 이메일로 연락해 주세요. 연구 분야와 진학 시기를 함께 적어 주시면 상담 일정을 잡아 드립니다.</p><p><a class="btn" href="mailto:{SITE["email"]}?subject=ECSL%20%EC%97%B0%EA%B5%AC%EC%8B%A4%20%EC%B0%B8%EC%97%AC%20%EB%AC%B8%EC%9D%98">이메일 보내기</a></p>')}
+  <dt>주소</dt><dd data-kv="Contact_연락처:주소">{SITE["address"]}</dd><dt>전화</dt><dd data-kv="Contact_연락처:전화">{SITE["phone"]}</dd>
+  <dt>이메일</dt><dd><a href="mailto:{SITE["email"]}" data-kv="Contact_연락처:이메일">{SITE["email"]}</a></dd><dt>업무 시간</dt><dd data-kv="Contact_연락처:업무 시간">{SITE["hours"]}</dd></dl></div>
+  <div class="map"><iframe title="ECSL 위치 지도" src="{q}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-kv-map="Contact_연락처:지도 검색어"></iframe></div>""")}
+{sec("join", "Join Us", f'<p class="lead" data-kv="Contact_연락처:참여 안내 제목">{JOIN[0]}</p><p data-kv="Contact_연락처:참여 안내 내용">{JOIN[1]}</p><p><a class="btn" href="mailto:{SITE["email"]}?subject=ECSL%20%EC%97%B0%EA%B5%AC%EC%8B%A4%20%EC%B0%B8%EC%97%AC%20%EB%AC%B8%EC%9D%98">이메일 보내기</a></p>')}
 ''', toc=[('contact', 'Contact'), ('join', 'Join Us')], banner=('Contact', '찾아오시는 길과 연구실 참여 안내'))
 
 # --------------------------------------------------------------------------- runtime config
-cfg = {'sheetId': SHEET_ID, 'areaFig': AREA_FIG}
+cfg = {'sheetId': SHEET_ID, 'logoId': LOGO['drive_id']}
 (ROOT / 'assets/js/config.js').write_text('/* generated by tools/build.py: edit SHEET_ID in tools/content.py */\nwindow.ECSL = '
                                           + json.dumps(cfg, ensure_ascii=False) + ';\n', encoding='utf-8')
 print('built', len(BUILT), 'pages')

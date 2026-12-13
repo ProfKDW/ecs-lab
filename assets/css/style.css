@@ -36,6 +36,7 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-right:auto}
 .logo-chip{display:inline-flex;align-items:center}
 .logo-crop{display:block;background-repeat:no-repeat}
+.logo-img{display:block;height:40px;width:auto}
 .brand .mark{width:30px;height:30px;flex:none;border-radius:50%;background:conic-gradient(from 20deg,var(--orange) 0 25%,#3FA9D8 0 50%,var(--orange) 0 75%,#3FA9D8 0)}
 .brand b{font-size:1.5rem;font-weight:800;letter-spacing:-0.03em;line-height:1}
 .brand small{font-size:.62rem;line-height:1.15;color:rgba(255,255,255,.7);letter-spacing:.02em}
@@ -63,7 +64,7 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
 .hero .tag{color:#2A303A;font-weight:500}
 .logo-txt{display:inline-flex;align-items:center;gap:14px;margin:0 0 26px;color:var(--navy)}
 .logo-txt b{font-size:clamp(3.2rem,8vw,5.4rem);font-weight:900;letter-spacing:-0.05em;line-height:1}
-.logo-txt span{text-align:left;font-size:clamp(.9rem,1.6vw,1.15rem);font-weight:600;line-height:1.25;color:var(--navy-2);border-left:3px solid var(--orange);padding-left:12px}
+.logo-txt span{max-width:9.6em;text-align:left;font-size:clamp(.9rem,1.6vw,1.15rem);font-weight:600;line-height:1.25;color:var(--navy-2);border-left:3px solid var(--orange);padding-left:12px}
 .logo-img{max-width:min(420px,70vw);margin:0 auto 26px}
 .slogan{font-size:clamp(1.15rem,2.1vw,1.55rem);font-style:italic;font-weight:600;color:var(--navy);letter-spacing:.02em;margin-bottom:8px}
 .slogan .d,.slogan .c{font-weight:900;font-size:1.3em;line-height:1}
@@ -117,6 +118,7 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
 .fig{margin:0 auto 22px;max-width:560px;aspect-ratio:16/9;border-radius:12px;background:var(--bg) center/contain no-repeat;box-shadow:0 6px 18px rgba(20,30,50,.08)}
 .ph{background-color:var(--bg);background-image:linear-gradient(135deg,#F3F4F6,#E6E8EC)}
 .fig.has-img{background-image:var(--img);background-color:#fff}
+.fig img{width:100%;height:100%;object-fit:contain;border-radius:12px;background:#fff}
 .area h3{font-size:1.3rem}
 .area .en{color:var(--muted);font-size:.9rem;margin:4px 0 12px}
 .area p{max-width:40em;margin-left:auto;margin-right:auto}
