@@ -210,7 +210,7 @@ page('news.html', 'News', f'''
 ''', toc=[('news', 'News'), ('album', 'Album')], banner=('News', '연구실 소식과 활동 사진'))
 
 # =========================================================================== CONTACT
-q = 'https://www.google.com/maps?q=' + '인천대학교 송도캠퍼스 8호관'.replace(' ', '+') + '&output=embed'
+q = 'https://www.google.com/maps?q=' + '인천대학교 송도캠퍼스 9호관'.replace(' ', '+') + '&output=embed'
 page('contact.html', 'Contact', f'''
 {sec("contact", "Contact", f"""<div class="card contact-card"><dl class="info">
   <dt>주소</dt><dd>{SITE["address"]}</dd><dt>전화</dt><dd>{SITE["phone"]}</dd>
