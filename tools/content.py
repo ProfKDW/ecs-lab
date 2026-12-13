@@ -11,7 +11,7 @@ SITE = dict(
     univ_en='Department of Electrical Engineering, Incheon National University',
     slogan='Design & Control',
     en_name='Energy Conversion System Lab',
-    tagline='전동기 기술의 개발 및 연구를 통해 지속가능한 친환경 사회를 선도합니다.',
+    tagline='전기기기 기술의 개발 및 연구를 통해 지속가능한 친환경 사회를 선도합니다.',
     phone='032-835-8965',
     email='dwkang@inu.ac.kr',
     address='(22012) 인천광역시 연수구 아카데미로 119 인천대학교 송도캠퍼스 공과대학 9호관 303호',
@@ -87,3 +87,23 @@ AWARDS = [('수상', '2025. 07. 18.', '대한전기학회 하계학술대회 회
 NEWS = [('2025-07-18', '대한전기학회 하계학술대회 회장상(우수논문상) 수상', ''),
         ('2025', '강동우 교수, 인천대학교 전기공학과 부임 · 연구실 이전', 'ECS-Lab이 인천대학교 송도캠퍼스 공과대학 9호관 303호로 이전했습니다.'),
         ('2024-12-13', '대한전기학회 하계학술대회 효성중공업 대표이사상(우수논문상) 수상', '')]
+
+
+# ---- English site (/en/). Sheet "(영문)" columns override these; this is the fallback text. ----
+EN = dict(
+    tagline='Leading a sustainable, eco-friendly society through research and development of electric machine technology.',
+    lead='ECSL brings eco-friendly mobility to life through the design and control of electric machines.',
+    intro=('Founded in 2016, ECS-Lab has carried out a wide range of research on electric machines in the Department of Electrical Engineering, '
+           'College of Engineering, Incheon National University since 2025. As demand for electric machines grows rapidly, we train engineers with '
+           'professional design skills and hands-on control experience. Everyone interested in electric machine technology is welcome to visit.'),
+    vision=[('Goal', 'From ideas', 'to optimal design', 'We optimize the design of electric machines, develop their control methods together, and apply them to real products.'),
+            ('Approach 1', 'From single-physics analysis', 'to coupled multiphysics analysis', 'Precise coupled electromagnetic, thermal and structural analysis lets us design for higher reliability.'),
+            ('Approach 2', 'From simulation', 'to prototypes and testing', 'We verify electromagnetic finite element analysis with prototypes and tests, and analyze the causes of failures.'),
+            ('Application', 'From automobiles', 'to robots and mobility', 'Our work is applied to EV traction, automotive electrical actuators and mobile robot drive systems.')],
+    prof_title='Associate Professor, Department of Electrical Engineering, Incheon National University · Principal Investigator',
+    address='Room 303, Building 9 (College of Engineering), Incheon National University, 119 Academy-ro, Yeonsu-gu, Incheon 22012, Korea',
+    hours='Weekdays 09:00 - 17:00',
+    join=('We welcome students interested in the design and control of electric machines.',
+          "If you would like to join as a master's or Ph.D. student or an undergraduate researcher, please email us with your research interests "
+          'and when you plan to start, and we will arrange a meeting.'),
+)
