@@ -193,6 +193,8 @@
     var rows = parseCSV(text); if (rows.length < 2) return;
     var col = function (i) { return rows.slice(1).map(function (r) { return (r[i] || '').trim(); }); };
     var T = col(0), AV = col(1), Y = col(2), L = col(4), out = [];
+    // gviz returns the first tab when Achievements_Scholar does not exist; real Scholar rows link to /citations
+    if (!L.some(function (x) { return /citations|scholar/i.test(x); })) return;
     for (var i = 0; i < T.length; i++) {
       if (!T[i] || /^#|^loading/i.test(T[i])) continue;
       var venue = (AV[2 * i + 1] || '').replace(/,?\s*(19|20)\d\d\s*$/, '').trim();
