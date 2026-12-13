@@ -142,10 +142,10 @@ vision = ''.join(f'<li><span class="chk" aria-hidden="true"></span><div><p class
                  for k, a, b, n in VISION)
 page('index.html', 'Home', f'''
 <section class="hero" aria-label="ECSL">
-  <div class="hero-bg" data-live="hero-photo"></div>
+  <div class="hero-bg"><div class="hero-slides" data-live="hero-photos" data-interval="5"></div></div>
   <div class="hero-in">
     <p class="logo-txt"><b>ECSL</b><span>Energy Conversion<br>System Lab</span></p>
-    <p class="slogan">{SITE["slogan"]}</p>
+    <p class="slogan" aria-label="Design and Control"><span class="d">D</span>esign <span class="amp">&amp;</span> <span class="c">C</span>ontrol</p>
     <p class="tag">{SITE["tagline"]}</p>
   </div>
   <a class="down" href="#vision"><span class="dia" aria-hidden="true"></span><small>Scroll down</small></a>

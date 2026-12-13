@@ -68,14 +68,30 @@
     });
   }
 
-  /* ---------- 메인사진 (home background photo; the first approved row is used) ---------- */
-  function renderHeroPhoto(rows) {
-    var r = rows.filter(function (x) { return yes(x['게시']) && img(x['사진 링크']); })
-      .sort(function (a, b) { return (+a['순서'] || 999) - (+b['순서'] || 999); })[0];
-    if (!r) return;
-    var u = img(r['사진 링크'], 2400);
-    each('[data-live="hero-photo"]', function (el) {
-      var p = new Image(); p.onload = function () { el.style.backgroundImage = 'url("' + u + '")'; el.classList.add('photo'); }; p.src = u;
+  /* ---------- 메인사진 (home background photos: approved rows in 순서 order, cross-fading) ---------- */
+  function renderHeroPhotos(rows) {
+    var list = rows.filter(function (x) { return yes(x['게시']) && img(x['사진 링크']); })
+      .sort(function (a, b) { return (+a['순서'] || 999) - (+b['순서'] || 999); });
+    each('[data-live="hero-photos"]', function (box) {
+      if (!list.length) return;
+      var sec = Math.max(3, +box.getAttribute('data-interval') || 5), shown = [], idx = 0, timer = null;
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function next() {
+        if (shown.length < 2) return;
+        shown[idx].classList.remove('on'); idx = (idx + 1) % shown.length; shown[idx].classList.add('on');
+      }
+      function start() { if (!timer && !still && shown.length > 1) timer = setInterval(next, sec * 1000); }
+      function stop() { clearInterval(timer); timer = null; }
+      list.forEach(function (r) {
+        var im = new Image(); im.alt = ''; im.decoding = 'async';
+        im.onload = function () {
+          box.appendChild(im); shown.push(im);
+          if (shown.length === 1) { requestAnimationFrame(function () { im.classList.add('on'); }); if (box.parentNode) box.parentNode.classList.add('has-photos'); }
+          start();
+        };
+        im.src = img(r['사진 링크'], 2400);
+      });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
     });
   }
 
@@ -179,7 +195,7 @@
   }
 
   run('이미지', ['구분', '이름', '사진 링크'], renderImages, '[data-live-img],[data-live="research-figs"]');
-  run('메인사진', ['게시', '사진 링크'], renderHeroPhoto, '[data-live="hero-photo"]');
+  run('메인사진', ['게시', '사진 링크'], renderHeroPhotos, '[data-live="hero-photos"]');
   run('소식', ['게시', '날짜', '제목'], renderNews, '[data-live="news"]');
   run('논문', ['구분', '연도', '제목'], renderPubs, '[data-live="pubs"],[data-live="stats"]');
   run('특허', ['명칭'], renderPatents, '[data-live="patents"],[data-live="stats"]');
