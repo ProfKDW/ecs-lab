@@ -197,8 +197,14 @@ def news_items(lang, limit=0):
     return out
 
 
+def en(lang, r, col):
+    """Sheet value of a column for the page language: the '(영문)' column on English pages if filled, else the Korean text."""
+    v = (r.get(col + '(영문)') or '').strip() if lang == 'en' else ''
+    return v or tr(lang, r.get(col, ''))
+
+
 def projects_rows(lang):
-    return ''.join(f'<tr><td class="nowrap">{e(years(lang, r["기간"]))}</td><td>{e(tr(lang, r["과제명"]))}</td><td>{e(tr(lang, r["지원기관"]))}</td></tr>'
+    return ''.join(f'<tr><td class="nowrap">{e(years(lang, r["기간"]))}</td><td>{e(en(lang, r, "과제명"))}</td><td>{e(en(lang, r, "지원기관"))}</td></tr>'
                    for r in tsv('연구과제'))
 
 
@@ -214,7 +220,7 @@ def members_html(lang):
         if ms:
             out += f'<h3 class="mini">{label}</h3><ul class="people">' + ''.join(
                 f'<li class="card person"><span class="avatar" aria-hidden="true">{e(r["이름"][:1])}</span><div><b>{e(r["이름"])}</b>'
-                f'<span>{e(tr(lang, r["연구 분야"]))}</span><span class="muted">{e(years(lang, r["입학·졸업 연도"]))}</span></div></li>' for r in ms) + '</ul>'
+                f'<span>{e(en(lang, r, "연구 분야"))}</span><span class="muted">{e(years(lang, r["입학·졸업 연도"]))}</span></div></li>' for r in ms) + '</ul>'
     return out
 
 
@@ -222,7 +228,7 @@ def alumni_rows(lang):
     rows = [r for r in tsv('구성원') if '졸업' in r['구분']]
     deg = (lambda v: DEG_EN.get(v, v)) if lang == 'en' else (lambda v: v)
     return ''.join(f'<tr><td>{e(deg(r["구분"]))}</td><td>{e(r["이름"])}</td><td>{e(years(lang, r["입학·졸업 연도"]))}</td>'
-                   f'<td>{e(tr(lang, r["연구 분야"]))}</td><td>{e(tr(lang, r["진로"]))}</td></tr>' for r in rows)
+                   f'<td>{e(en(lang, r, "연구 분야"))}</td><td>{e(en(lang, r, "진로"))}</td></tr>' for r in rows)
 
 
 def area_cards(lang):
