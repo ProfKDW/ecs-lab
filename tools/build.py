@@ -69,6 +69,31 @@ def years(lang, v):
 
 
 # --------------------------------------------------------------------------- page frame
+# --------------------------------------------------------------------------- main-page photos (Home_메인사진)
+HERO_W = (960, 1600, 2400)
+
+
+def drive_id(u):
+    m = re.search(r'(?:/d/|[?&]id=)([\w-]{20,})', u or '')
+    return m.group(1) if m else ''
+
+
+def hero_ids():
+    """Drive ids of the main-page photos marked 게시=Y, in 순서 order (from the fallback copy of the sheet)."""
+    ok = ('y', 'yes', 'true', 'o', '1', '예', '게시', 'v')
+    rows = [r for r in tsv('메인사진') if r.get('게시', '').strip().lower() in ok and drive_id(r.get('사진 링크', ''))]
+    rows.sort(key=lambda r: int(r['순서']) if r.get('순서', '').strip().isdigit() else 999)
+    return [drive_id(r['사진 링크']) for r in rows]
+
+
+def lh3(id_, w):
+    return f'https://lh3.googleusercontent.com/d/{id_}=w{w}'
+
+
+def hero_srcset(id_):
+    return ', '.join(f'{lh3(id_, w)} {w}w' for w in HERO_W)
+
+
 def logo_html(h=40):
     W, H, x0, y0, x1, y1 = LOGO['crop']
     k = h / (y1 - y0)
@@ -104,7 +129,7 @@ def footer(lang):
 </div></footer>'''
 
 
-def page(lang, fn, title, body, toc=None, banner=None):
+def page(lang, fn, title, body, toc=None, banner=None, head_extra=''):
     w = L[lang]
     P = '' if lang == 'ko' else '../'
     t = f'{title} | {w["site"]}' if fn != 'index.html' else w['home_title']
@@ -126,7 +151,9 @@ def page(lang, fn, title, body, toc=None, banner=None):
 <meta name="theme-color" content="#FFFFFF">
 <link rel="alternate" hreflang="ko" href="{ko_url}">
 <link rel="alternate" hreflang="en" href="{en_url}">
-<link rel="icon" href="{P}assets/img/favicon.svg?v={ver("assets/img/favicon.svg")}" type="image/svg+xml">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="preconnect" href="https://docs.google.com" crossorigin>
+{head_extra}<link rel="icon" href="{P}assets/img/favicon.svg?v={ver("assets/img/favicon.svg")}" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="{P}assets/css/style.css?v={ver("assets/css/style.css")}">
 </head>
@@ -218,9 +245,15 @@ def build(lang):
     vision = ''.join(f'<li><span class="chk" aria-hidden="true"></span><div><p class="v"><b>{k}:</b> {a} <span class="to">{b}</span></p><p>{n}</p></div></li>'
                      for k, a, b, n in vis)
     lead = 'ECSL은 전기기기의 설계와 제어로 친환경 모빌리티를 실현합니다.' if ko else EN['lead']
+    # 첫 사진은 페이지에 바로 넣어 시트를 읽기 전부터 내려받기 시작 (나머지는 live.js가 하나씩 이어서 불러옴)
+    hids = hero_ids()
+    first_img = (f'<img class="on" src="{lh3(hids[0], 1600)}" srcset="{hero_srcset(hids[0])}" sizes="100vw" alt="" '
+                 f'fetchpriority="high" decoding="async" data-id="{hids[0]}">') if hids else ''
+    preload = (f'<link rel="preload" as="image" href="{lh3(hids[0], 1600)}" imagesrcset="{hero_srcset(hids[0])}" '
+               f'imagesizes="100vw" fetchpriority="high">\n') if hids else ''
     page(lang, 'index.html', 'Home', f'''
 <section class="hero" aria-label="ECSL">
-  <div class="hero-bg"><div class="hero-slides" data-live="hero-photos" data-interval="5"></div></div>
+  <div class="hero-bg"><div class="hero-slides" data-live="hero-photos" data-interval="5">{first_img}</div></div>
   <div class="hero-in">
     <p class="logo-txt"><b data-kv="Home_기본정보:연구실 이름">ECSL</b><span data-kv="Home_기본정보:영문 이름">Energy Conversion System Lab</span></p>
     <p class="slogan" data-kv="Home_기본정보:슬로건" data-fmt="slogan">{slogan_html(SITE["slogan"])}</p>
@@ -235,7 +268,7 @@ def build(lang):
     {sec("focus", "Research Focus", f'<div class="focus" data-live="areas">{area_cards(lang)}</div><p class="center"><a class="btn" href="research.html">See research details</a></p>')}
     {sec("news", "News", f'<ul class="news-list" data-live="news" data-limit="3">{news_items(lang, 3)}</ul><p class="center"><a class="btn" href="news.html#news">All news</a> <a class="btn" href="news.html#album">Album</a></p>')}
   </div>
-</div>''')
+</div>''', head_extra=preload)
 
     # ---- TEAM
     cv = ''.join(f'<li><span class="date">{e(years(lang, d))}</span><span>{e(tr(lang, t))}</span></li>' for d, t in PROF['cv'])

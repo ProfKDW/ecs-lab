@@ -120,16 +120,54 @@
     var list = order(rows.filter(function (x) { return yes(x['게시']) && img(x['사진 링크']); }));
     each('[data-live="hero-photos"]', function (box) {
       if (!list.length) return;
-      var sec = Math.max(3, +box.getAttribute('data-interval') || 5), seen = [], idx = 0, timer = null;
+      var sec = Math.max(3, +box.getAttribute('data-interval') || 5), idx = 0, timer = null;
       var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      function next() { if (seen.length < 2) return; seen[idx].classList.remove('on'); idx = (idx + 1) % seen.length; seen[idx].classList.add('on'); }
-      function start() { if (!timer && !still && seen.length > 1) timer = setInterval(next, sec * 1000); }
+      /* 화면 크기에 맞는 크기만 받음 (페이지에 들어 있는 첫 사진의 srcset 과 같은 단계) */
+      var need = (window.innerWidth || 1280) * (window.devicePixelRatio || 1);
+      var W = [960, 1600, 2400].filter(function (w) { return w >= need; })[0] || 2400;
+      function key(r) { return driveId(r['사진 링크']) || img(r['사진 링크']); }
+      var keys = list.map(key), slides = [];
+      var first = box.querySelector('img[data-id]');
+      function next() {
+        var j = idx;
+        do { j = (j + 1) % slides.length; } while (!slides[j] && j !== idx);
+        if (j === idx || !slides[j]) return;
+        slides[idx].classList.remove('on'); slides[j].classList.add('on'); idx = j;
+      }
+      function start() { if (!timer && !still && slides.filter(Boolean).length > 1) timer = setInterval(next, sec * 1000); }
       function stop() { clearInterval(timer); timer = null; }
-      list.forEach(function (r) {
-        var im = new Image(); im.alt = ''; im.decoding = 'async';
-        im.onload = function () { box.appendChild(im); seen.push(im); if (seen.length === 1) requestAnimationFrame(function () { im.classList.add('on'); }); start(); };
-        im.src = img(r['사진 링크'], 2400);
-      });
+      function ready(im, cb) {
+        if (im.complete && im.naturalWidth) cb(); else { im.addEventListener('load', cb, { once: true }); im.addEventListener('error', cb, { once: true }); }
+      }
+      function load(i, cb) {
+        var id = driveId(list[i]['사진 링크']);
+        var im = new Image(); im.alt = ''; im.decoding = 'async'; im.setAttribute('data-id', keys[i]);
+        im.onload = function () { box.appendChild(im); slides[i] = im; start(); cb(im); };
+        im.onerror = function () { cb(null); };
+        im.src = id ? 'https://lh3.googleusercontent.com/d/' + id + '=w' + W : img(list[i]['사진 링크'], W);
+      }
+      /* 나머지 사진은 하나씩 차례로 (첫 사진과 대역폭을 다투지 않게) */
+      function rest(i) {
+        if (i >= list.length) return;
+        for (var j = 0; j < i; j++) {
+          if (keys[j] === keys[i] && slides[j]) {
+            var c = slides[j].cloneNode(); c.classList.remove('on'); box.appendChild(c); slides[i] = c; start(); rest(i + 1); return;
+          }
+        }
+        load(i, function () { rest(i + 1); });
+      }
+      if (first && first.getAttribute('data-id') === keys[0]) {
+        slides[0] = first; idx = 0;
+        ready(first, function () { rest(1); });
+      } else {
+        load(0, function (im) {
+          if (im) {
+            requestAnimationFrame(function () { im.classList.add('on'); });
+            if (first) { first.classList.remove('on'); setTimeout(function () { if (first.parentNode) first.parentNode.removeChild(first); }, 1800); }
+          }
+          rest(1);
+        });
+      }
       document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
     });
   }
