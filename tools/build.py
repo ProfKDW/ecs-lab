@@ -125,6 +125,7 @@ def footer(lang):
     <p data-kv="Contact_연락처:주소">{addr}</p>
     <p>Tel <span data-kv="Contact_연락처:전화">{SITE["phone"]}</span> <span class="sep">·</span> <a href="mailto:{SITE["email"]}" data-kv="Contact_연락처:이메일">{SITE["email"]}</a></p>
     <p class="copy">&copy; 2026 ECSL, Incheon National University. All rights reserved.</p>
+    <p class="visits" data-visits hidden>{"방문자 오늘" if lang == "ko" else "Visitors today"} <b data-v="today">0</b><span class="sep">|</span>{"전체" if lang == "ko" else "total"} <b data-v="total">0</b></p>
   </div>
 </div></footer>'''
 
@@ -166,6 +167,7 @@ def page(lang, fn, title, body, toc=None, banner=None, head_extra=''):
 <script src="{P}assets/js/config.js?v={hashlib.md5(SHEET_ID.encode()).hexdigest()[:8]}"></script>
 <script src="{P}assets/js/main.js?v={ver("assets/js/main.js")}"></script>
 <script src="{P}assets/js/live.js?v={ver("assets/js/live.js")}"></script>
+<script src="{P}assets/js/visits.js?v={ver("assets/js/visits.js")}" data-site="ecsl" data-endpoint="{VISITS_URL}"></script>
 </body>
 </html>
 '''
