@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ecsl.inu.ac.kr/sitemap.xml
