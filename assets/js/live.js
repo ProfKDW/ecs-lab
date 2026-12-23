@@ -251,9 +251,11 @@
     var html = Object.keys(W.groups).map(function (g) {
       var ms = rows.filter(function (r) { return r['구분'] === g && r['이름'] && shown(r); }); if (!ms.length) return '';
       return '<h3 class="mini">' + W.groups[g] + '</h3><ul class="people">' + ms.map(function (r) {
-        var u = img(r['사진 링크'], 300);
+        var u = img(r['사진 링크'], 500);
+        var proj = tx(r, '주요 프로젝트');
         return '<li class="card person"><span class="avatar">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : esc(r['이름'].charAt(0))) + '</span><div><b>' + esc(r['이름']) + '</b>' +
-          '<span>' + esc(tx(r, '연구 분야')) + '</span><span class="muted">' + esc(yrs(r['입학·졸업 연도'])) + '</span></div></li>';
+          '<span>' + esc(tx(r, '연구 분야')) + '</span><span class="muted">' + esc(yrs(r['입학·졸업 연도'])) + '</span>' +
+          (proj ? '<p class="proj">' + esc(proj) + '</p>' : '') + '</div></li>';
       }).join('') + '</ul>';
     }).join('');
     if (html) fill('[data-live="members"]', html);
