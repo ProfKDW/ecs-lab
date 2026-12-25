@@ -244,3 +244,6 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
   .gallery{grid-template-columns:1fr}
 }
 @media print{.head,.toc,.down{display:none}}
+
+/* content guard: pictures can't be dragged out or long-press saved */
+img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
