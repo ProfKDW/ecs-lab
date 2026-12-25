@@ -1,0 +1,5 @@
+"순서","구분","시작","시작(영문)","목표","목표(영문)","설명","설명(영문)","게시"
+"1","Goal","아이디어에서","From ideas","최적 설계로","to optimal design","전기기기를 최적 설계하고 제어 기법까지 함께 개발해 실제 제품에 적용합니다.","We optimize the design of electric machines, develop their control methods together, and apply them to real products.","Y"
+"2","Approach 1","단일 물리 해석에서","From single-physics analysis","다물리 연동 해석으로","to coupled multiphysics analysis","전자기·열·구조를 연동한 정밀 해석으로 신뢰성을 높이는 설계를 합니다.","Precise coupled electromagnetic, thermal and structural analysis lets us design for higher reliability.","Y"
+"3","Approach 2","시뮬레이션에서","From simulation","검증과 시험으로","to prototypes and testing","전자기장 요소해석을 시작품 제작과 시험으로 검증하고 고장 원인을 분석합니다.","We verify electromagnetic finite element analysis with prototypes and tests, and analyze the causes of failures.","Y"
+"4","Application","자동차에서","From automobiles","로봇과 첨단 모빌리티로","to robots and mobility","전기차 구동, 자동차 전장 액추에이터, 모바일 로봇 구동 시스템에 적용합니다.","Our work is applied to EV traction, automotive electrical actuators and mobile robot drive systems.","Y"
