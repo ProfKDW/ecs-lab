@@ -9,6 +9,7 @@ Usage:  python3 tools/sync_sheet.py"""
 import csv, io, json, os, pathlib, re, sys, urllib.parse, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from content import SHEET_ID
+ID_SOURCE = 'secret' if os.environ.get('SHEET_ID', '').strip() else 'file'
 SHEET_ID = os.environ.get('SHEET_ID', '').strip() or SHEET_ID
 
 LOCAL = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == '--local' else None
@@ -50,6 +51,9 @@ def _hidden(v):
     return bool(v) and not re.fullmatch(r'(y|yes|true|o|1|예|게시|v|✓|✔)', v, re.I)
 
 
+STATUS = {'source': ID_SOURCE, 'tabs_read': 0, 'tabs_failed': 0}
+
+
 def export_data():
     """모든 탭을 assets/data/<탭 이름>.csv로 저장. 홈페이지(live.js)가 구글 대신 이 파일을 읽음."""
     DATA.mkdir(parents=True, exist_ok=True)
@@ -58,6 +62,7 @@ def export_data():
             rows = fetch(tab)
         except Exception as ex:
             print(f'::warning::{tab}: 시트를 읽지 못해 이전 자료를 유지합니다 ({ex})')
+            STATUS['tabs_failed'] += 1
             continue
         head = [h.strip() for h in (rows[0] if rows else [])]
         cols = [i for i, h in enumerate(head) if h and h not in DROP_COLS]
@@ -76,11 +81,14 @@ def export_data():
         buf = io.StringIO()
         csv.writer(buf, quoting=csv.QUOTE_ALL, lineterminator='\n').writerows(out)
         (DATA / f'{tab}.csv').write_text(buf.getvalue(), encoding='utf-8')
+        STATUS['tabs_read'] += 1
         print(f'{tab} → assets/data/{tab}.csv: {len(out) - 1}줄')
 
 
 def main():
     export_data()
+    # 어느 주소 설정으로 읽었는지와 읽은 탭 수만 기록(주소 자체는 적지 않음)
+    (ROOT / 'tools' / 'sync-status.json').write_text(json.dumps(STATUS) + '\n', encoding='utf-8')
     fb = json.loads(FB_PATH.read_text(encoding='utf-8'))
     for key, (tab, need, must) in TABS.items():
         try:
