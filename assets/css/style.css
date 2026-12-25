@@ -158,7 +158,10 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-0.02em}
 .people{display:grid;grid-template-columns:1fr;gap:16px}
 .person{display:grid;grid-template-columns:112px 1fr;gap:20px;align-items:start;padding:18px 20px}
 .avatar{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:#E8EEF6;color:var(--navy);font-weight:800;font-size:2rem;overflow:hidden;flex-shrink:0}
-.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.avatar.sm{width:52px;height:52px;font-size:1.05rem}
+.tbl .who{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.tbl td{vertical-align:middle}
 .person b{display:block;font-size:1.08rem}
 .person span{display:block;font-size:.88rem;line-height:1.5}
 .person .proj{margin:8px 0 0;font-size:.88rem;line-height:1.55;color:#4A5160}

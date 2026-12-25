@@ -262,7 +262,8 @@
     if (html) fill('[data-live="members"]', html);
     var al = rows.filter(function (r) { return /졸업/.test(r['구분']) && r['이름'] && shown(r); });
     if (al.length) fill('[data-live="alumni"]', al.map(function (r) {
-      return '<tr><td>' + esc(map(W.deg, r['구분'])) + '</td><td>' + esc(r['이름']) + '</td><td>' + esc(yrs(r['입학·졸업 연도'])) + '</td><td>' + esc(tx(r, '연구 분야')) + '</td><td>' + esc(tx(r, '진로')) + '</td></tr>';
+      var u = img(r['사진 링크'], 200);
+      return '<tr><td>' + esc(map(W.deg, r['구분'])) + '</td><td><span class="who"><span class="avatar sm">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : esc(r['이름'].charAt(0))) + '</span>' + esc(r['이름']) + '</span></td><td>' + esc(yrs(r['입학·졸업 연도'])) + '</td><td>' + esc(tx(r, '연구 분야')) + '</td><td>' + esc(tx(r, '진로')) + '</td></tr>';
     }).join(''));
   }
 
