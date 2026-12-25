@@ -197,7 +197,7 @@
   function renderFigs(rows) {
     fill('[data-live="research-figs"]', order(rows.filter(function (r) { return shown(r) && img(r['사진 링크']); })).map(function (r) {
       var u = img(r['사진 링크'], 1600);
-      return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="' + esc(r['제목']) + '" loading="lazy"></a>';
+      return '<button type="button" class="zoom" data-zoom="' + esc(u) + '" data-cap="' + esc(r['제목']) + '"><img src="' + esc(u) + '" alt="' + esc(r['제목']) + '" loading="lazy"></button>';
     }).join(''));
   }
   function renderProjects(rows) {
@@ -283,8 +283,8 @@
     var list = rows.filter(function (r) { return yes(r['게시']) && img(r['사진 링크']); }).sort(function (a, b) { return dkey(b['날짜']) - dkey(a['날짜']); });
     fill('[data-live="album"]', list.length ? list.map(function (r) {
       var big = img(r['사진 링크'], 2000), small = img(r['사진 링크'], 600);
-      return '<li><a href="' + esc(big) + '" target="_blank" rel="noopener"><img src="' + esc(small) + '" alt="' + esc(tx(r, '제목')) + '" loading="lazy">' +
-        '<span>' + esc(tx(r, '제목')) + '</span><small>' + esc(r['날짜']) + '</small></a></li>';
+      return '<li><button type="button" class="zoom" data-zoom="' + esc(big) + '" data-cap="' + esc(tx(r, '제목')) + '"><img src="' + esc(small) + '" alt="' + esc(tx(r, '제목')) + '" loading="lazy">' +
+        '<span>' + esc(tx(r, '제목')) + '</span><small>' + esc(r['날짜']) + '</small></button></li>';
     }).join('') : '<li class="none">' + W.none_album + '</li>');
   }
 
