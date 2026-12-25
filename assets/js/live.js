@@ -1,4 +1,5 @@
-/* ECSL: every page's content from the shared Google Sheet.
+/* ECSL: every page's content from the site's own data files (assets/data/<tab>.csv), which the hourly refresh job
+   copies from the shared Google Sheet. Visitors' browsers never contact the sheet.
    Tabs are named after the site menus:
      Home_기본정보, Home_메인사진, Home_연구실비전,
      Team_교수, Team_교수약력, Team_구성원,
@@ -11,8 +12,8 @@
 (function () {
   'use strict';
   var C = window.ECSL || {};
-  if (!C.sheetId || !window.fetch) return;
-  var BASE = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(C.sheetId) + '/gviz/tq?tqx=out:csv&headers=1&sheet=';
+  if (!window.fetch) return;
+  var BASE = (function () { var sc = document.currentScript; return sc && sc.src ? sc.src.replace(/js\/live\.js.*$/, 'data/') : 'assets/data/'; })();
 
   /* ---------- helpers ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -60,7 +61,7 @@
     return rows;
   }
   function fetchTab(tab) {
-    return fetch(BASE + encodeURIComponent(tab), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+    return fetch(BASE + encodeURIComponent(tab) + '.csv?v=' + encodeURIComponent(C.dataV || ''), { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
   }
   function load(tab, need) {
     return fetchTab(tab).then(function (t) {
