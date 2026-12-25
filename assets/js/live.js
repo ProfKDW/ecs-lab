@@ -105,7 +105,7 @@
       var q = kv[el.getAttribute('data-kv-map').split(':')[1]];
       if (q) el.src = 'https://www.google.com/maps?q=' + encodeURIComponent(q) + '&output=embed';
     });
-    if (tab === 'Home_기본정보' && kv['로고 링크'] && driveId(kv['로고 링크']) !== C.logoId) {
+    if (tab === 'Home_기본정보' && kv['로고 링크'] && String(kv['로고 링크']).indexOf(C.logoId || '\n') < 0) {   /* a different logo than the one built into the page */
       var u = img(kv['로고 링크'], 800), chip = document.querySelector('.logo-chip');
       if (u && chip) { var li = new Image(); li.className = 'logo-img'; li.alt = kv['연구실 이름'] || 'ECSL'; li.onload = function () { chip.innerHTML = ''; chip.appendChild(li); }; li.src = u; }
     }
@@ -126,7 +126,7 @@
       /* 화면 크기에 맞는 크기만 받음 (페이지에 들어 있는 첫 사진의 srcset 과 같은 단계) */
       var need = (window.innerWidth || 1280) * (window.devicePixelRatio || 1);
       var W = [960, 1600, 2400].filter(function (w) { return w >= need; })[0] || 2400;
-      function key(r) { return driveId(r['사진 링크']) || img(r['사진 링크']); }
+      function key(r) { return driveId(r['사진 링크']) || String(r['사진 링크'] || '').trim(); }
       var keys = list.map(key), slides = [];
       var first = box.querySelector('img[data-id]');
       function next() {

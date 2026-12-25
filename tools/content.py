@@ -19,7 +19,7 @@ SITE = dict(
 )
 
 # Google Sheet ID (the code between /d/ and /edit in the sheet address). Empty = built-in lists only.
-SHEET_ID = '1VcWJHw6UPPvONsyvsGMkMu-nNXd1BeWIvHt4wh57uO8'
+SHEET_ID = ''   # 시트 주소는 저장소에 적지 않습니다: GitHub Actions 비밀값 SHEET_ID (tools/sync_sheet.py)
 # Visitor count in the footer (today / total). Web app of the Apps Script project '홈페이지 방문자 카운터'
 # in the Future Mobility Research Institute sheet; counts are kept in its '방문자수' tab. Empty hides the line.
 VISITS_URL = 'https://script.google.com/macros/s/AKfycbx3ZthEzVrM2WKEsbFbuOA_D8acsczNWlWNGltBz0-UmN7NcF7SELRd2gDjHccGukvC/exec'

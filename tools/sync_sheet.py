@@ -2,13 +2,15 @@
 """구글 시트를 읽어 홈페이지가 쓰는 자료로 옮깁니다. 방문자의 브라우저는 구글 시트에 접속하지 않고 이 자료만 읽습니다.
  1) 모든 탭 → assets/data/<탭 이름>.csv  (게시 N인 줄, 안내·작성자 칸은 빼고 저장)
  2) build.py가 쓰는 탭(메인사진·연구과제·구성원) → tools/fallback.json
-시트 주소는 환경 변수 SHEET_ID가 있으면 그것을, 없으면 tools/content.py의 SHEET_ID를 씁니다.
+시트 주소는 저장소에 적지 않고 환경 변수 SHEET_ID로 받습니다 (GitHub 저장소 Settings > Secrets and variables > Actions의 SHEET_ID).
+드라이브 사진 링크는 사진을 내려받아 assets/img/sheet-….로 옮기고 파일 이름으로 바꿉니다 (tools/drive_images.py).
 GitHub Actions(.github/workflows/refresh.yml)가 매시간 실행하고, 그 뒤 build.py로 페이지를 다시 만듭니다.
 시트를 읽지 못하거나 열 이름이 맞지 않는 탭은 기존 내용을 그대로 둡니다.
 Usage:  python3 tools/sync_sheet.py"""
 import csv, io, json, os, pathlib, re, sys, urllib.parse, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from content import SHEET_ID
+import drive_images as DI
 ID_SOURCE = 'secret' if os.environ.get('SHEET_ID', '').strip() else 'file'
 SHEET_ID = os.environ.get('SHEET_ID', '').strip() or SHEET_ID
 
@@ -33,12 +35,12 @@ TABS = {
 
 def fetch(tab):
     if LOCAL:  # 시험용: tools/sync_sheet.py --local DIR  (DIR/탭이름.csv)
-        return list(csv.reader(io.StringIO((LOCAL / (tab + '.csv')).read_text(encoding='utf-8'))))
+        return localize_rows(list(csv.reader(io.StringIO((LOCAL / (tab + '.csv')).read_text(encoding='utf-8')))))
     url = (f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet='
            + urllib.parse.quote(tab))
     req = urllib.request.Request(url, headers={'User-Agent': 'ecsl-site-refresh'})
     text = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
-    return list(csv.reader(io.StringIO(text)))
+    return localize_rows(list(csv.reader(io.StringIO(text))))
 
 
 def clean(c):
@@ -49,6 +51,18 @@ def _hidden(v):
     """게시 칸: 비었거나 Y면 보임, 그 밖(N 등)은 숨김"""
     v = str(v or '').strip()
     return bool(v) and not re.fullmatch(r'(y|yes|true|o|1|예|게시|v|✓|✔)', v, re.I)
+
+
+def localize_rows(rows):
+    """게시된 줄의 드라이브 사진 링크를 홈페이지 안의 파일 이름으로 바꿈 (사진은 assets/img에 내려받음)."""
+    if not rows:
+        return rows
+    head = [h.strip() for h in rows[0]]
+    pub = head.index('게시') if '게시' in head else -1
+    for r in rows[1:]:
+        if pub < 0 or (pub < len(r) and not _hidden(r[pub])):
+            r[:] = [DI.localize(c) for c in r]
+    return rows
 
 
 STATUS = {'source': ID_SOURCE, 'tabs_read': 0, 'tabs_failed': 0}
@@ -86,9 +100,9 @@ def export_data():
 
 
 def main():
+    if not SHEET_ID and not LOCAL:
+        sys.exit('::error::SHEET_ID가 없습니다. GitHub 저장소 Settings > Secrets and variables > Actions에 SHEET_ID를 등록하세요.')
     export_data()
-    # 어느 주소 설정으로 읽었는지와 읽은 탭 수만 기록(주소 자체는 적지 않음)
-    (ROOT / 'tools' / 'sync-status.json').write_text(json.dumps(STATUS) + '\n', encoding='utf-8')
     fb = json.loads(FB_PATH.read_text(encoding='utf-8'))
     for key, (tab, need, must) in TABS.items():
         try:
@@ -109,6 +123,12 @@ def main():
         fb[key] = '\n'.join('\t'.join(clean(c) for c in r[:len(head)]) for r in [head] + body)
         print(f'{tab}: {len(body)}줄')
     FB_PATH.write_text(json.dumps(fb, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+    if not STATUS['tabs_failed']:
+        DI.prune()
+    # 어느 주소 설정으로 읽었는지, 읽은 탭 수, 옮긴 사진 수만 기록 (주소 자체는 적지 않음)
+    STATUS.update(DI.STATS)
+    (ROOT / 'tools' / 'sync-status.json').write_text(json.dumps(STATUS) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

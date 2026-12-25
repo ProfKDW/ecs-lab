@@ -81,12 +81,19 @@ def drive_id(u):
     return m.group(1) if m else ''
 
 
+LOCAL_IMG = re.compile(r'^[\w.-]+\.(jpe?g|png|webp|gif)$', re.I)
+
+
 def hero_ids():
-    """Drive ids of the main-page photos marked 게시=Y, in 순서 order (from the fallback copy of the sheet)."""
+    """Main-page photos marked 게시=Y, in 순서 order (from the fallback copy of the sheet):
+    a file name in assets/img (photos copied from Drive by sync_sheet.py are sheet-<id>.<ext>), or a Drive id."""
     ok = ('y', 'yes', 'true', 'o', '1', '예', '게시', 'v')
-    rows = [r for r in tsv('메인사진') if r.get('게시', '').strip().lower() in ok and drive_id(r.get('사진 링크', ''))]
+    def key(r):
+        link = r.get('사진 링크', '').strip()
+        return link if LOCAL_IMG.match(link) and (ROOT / 'assets/img' / link).exists() else drive_id(link)
+    rows = [r for r in tsv('메인사진') if r.get('게시', '').strip().lower() in ok and key(r)]
     rows.sort(key=lambda r: int(r['순서']) if r.get('순서', '').strip().isdigit() else 999)
-    return [drive_id(r['사진 링크']) for r in rows]
+    return [key(r) for r in rows]
 
 
 def lh3(id_, w):
@@ -97,13 +104,24 @@ def hero_srcset(id_):
     return ', '.join(f'{lh3(id_, w)} {w}w' for w in HERO_W)
 
 
-def logo_html(h=40):
+def logo_file():
+    """The logo copied from Drive into assets/img by sync_sheet.py (sheet-<id>.<ext>), or '' if not there yet."""
+    f = sorted((ROOT / 'assets/img').glob(f"sheet-{LOGO['drive_id']}.*"))
+    return f[0].name if f else ''
+
+
+def logo_html(h=40, prefix=''):
     W, H, x0, y0, x1, y1 = LOGO['crop']
     k = h / (y1 - y0)
-    url = f"https://lh3.googleusercontent.com/d/{LOGO['drive_id']}=w1600"
+    lf = logo_file()
+    url = f"{prefix}assets/img/{lf}?v={ver('assets/img/' + lf)}" if lf else f"https://lh3.googleusercontent.com/d/{LOGO['drive_id']}=w1600"
     style = (f"width:{(x1 - x0) * k:.1f}px;height:{h}px;background-image:url('{url}');"
              f"background-size:{W * k:.1f}px {H * k:.1f}px;background-position:-{x0 * k:.1f}px -{y0 * k:.1f}px")
     return f'<span class="logo-crop" role="img" aria-label="ECSL Energy Conversion System Lab" style="{style}"></span>'
+
+
+# connection hint to Google's image host: only while a photo or the logo still comes from Drive
+LH3_HINT = '' if (logo_file() and all(LOCAL_IMG.match(h) for h in hero_ids())) else '<link rel="preconnect" href="https://lh3.googleusercontent.com">\n'
 
 
 def header(lang, active):
@@ -112,7 +130,7 @@ def header(lang, active):
     other = f'en/{active}' if lang == 'ko' else f'../{active}'
     return f'''<a class="skip" href="#main">{w["skip"]}</a>
 <header class="head"><div class="head-in">
-  <a class="brand" href="index.html" aria-label="{w["home"]}"><span class="logo-chip">{logo_html()}</span></a>
+  <a class="brand" href="index.html" aria-label="{w["home"]}"><span class="logo-chip">{logo_html(prefix="" if lang == "ko" else "../")}</span></a>
   <nav class="nav" id="nav" aria-label="{w["mainnav"]}"><ul>{links}</ul></nav>
   <a class="join" href="contact.html#join">Join Us</a>
   <a class="lang" href="{other}" hreflang="{"en" if lang == "ko" else "ko"}" lang="{"en" if lang == "ko" else "ko"}" title="{w["switch_label"]}">{w["switch"]}</a>
@@ -155,8 +173,7 @@ def page(lang, fn, title, body, toc=None, banner=None, head_extra=''):
 <meta name="theme-color" content="#FFFFFF">
 <link rel="alternate" hreflang="ko" href="{ko_url}">
 <link rel="alternate" hreflang="en" href="{en_url}">
-<link rel="preconnect" href="https://lh3.googleusercontent.com">
-{head_extra}<link rel="icon" href="{P}assets/img/favicon.svg?v={ver("assets/img/favicon.svg")}" type="image/svg+xml">
+{LH3_HINT}{head_extra}<link rel="icon" href="{P}assets/img/favicon.svg?v={ver("assets/img/favicon.svg")}" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="{P}assets/css/style.css?v={ver("assets/css/style.css")}">
 </head>
@@ -257,10 +274,16 @@ def build(lang):
     lead = 'ECSL은 전기기기의 설계와 제어로 친환경 모빌리티를 실현합니다.' if ko else EN['lead']
     # 첫 사진은 페이지에 바로 넣어 시트를 읽기 전부터 내려받기 시작 (나머지는 live.js가 하나씩 이어서 불러옴)
     hids = hero_ids()
-    first_img = (f'<img class="on" src="{lh3(hids[0], 1600)}" srcset="{hero_srcset(hids[0])}" sizes="100vw" alt="" '
-                 f'fetchpriority="high" decoding="async" data-id="{hids[0]}">') if hids else ''
-    preload = (f'<link rel="preload" as="image" href="{lh3(hids[0], 1600)}" imagesrcset="{hero_srcset(hids[0])}" '
-               f'imagesizes="100vw" fetchpriority="high">\n') if hids else ''
+    first_img = preload = ''
+    if hids and LOCAL_IMG.match(hids[0]):      # a photo file in the site (copied from Drive by sync_sheet.py)
+        src = f'{"" if ko else "../"}assets/img/{hids[0]}?v={ver("assets/img/" + hids[0])}'
+        first_img = f'<img class="on" src="{src}" alt="" fetchpriority="high" decoding="async" data-id="{hids[0]}">'
+        preload = f'<link rel="preload" as="image" href="{src}" fetchpriority="high">\n'
+    elif hids:
+        first_img = (f'<img class="on" src="{lh3(hids[0], 1600)}" srcset="{hero_srcset(hids[0])}" sizes="100vw" alt="" '
+                     f'fetchpriority="high" decoding="async" data-id="{hids[0]}">')
+        preload = (f'<link rel="preload" as="image" href="{lh3(hids[0], 1600)}" imagesrcset="{hero_srcset(hids[0])}" '
+                   f'imagesizes="100vw" fetchpriority="high">\n')
     page(lang, 'index.html', 'Home', f'''
 <section class="hero" aria-label="ECSL">
   <div class="hero-bg"><div class="hero-slides" data-live="hero-photos" data-interval="5">{first_img}</div></div>
