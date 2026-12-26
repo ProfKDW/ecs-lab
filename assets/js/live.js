@@ -25,7 +25,7 @@
   function img(u, w) {
     var raw = String(u || '').trim(), id = driveId(raw);
     if (id) return 'https://lh3.googleusercontent.com/d/' + id + '=w' + (w || 1600);
-    if (/^[\w.-]+\.(jpe?g|png|webp|gif)$/i.test(raw)) return IMGDIR + raw;   /* a file already in the site (assets/img) */
+    if (/^[\w.-]+\.(jpe?g|png|webp|gif)$/i.test(raw)) return IMGDIR + raw + (C.imgV ? '?v=' + C.imgV : '');   /* a file already in the site (assets/img) */
     return safeUrl(raw);
   }
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
